@@ -14,18 +14,36 @@ Texture2D mermi_resmi;
 Texture2D zombi1;
 Texture2D iskelet;
 Texture2D dev;
+Texture2D buton_can_resim;
+Texture2D buton_hasar_resim;
+Texture2D buton_hiz_resim;
+//Mermi hasarı
+int mermi_hasar = 1 ;
+
+// ATIŞ BEKLEME DEĞERLERİ
+float atis_bekleme = 0.5f;
+float atis_sayac = 0;
+//Leveller İcin buton
+Rectangle buton_hiz = {20,100,220,40};
+Rectangle buton_can = {20,150,220,40};
+Rectangle buton_hasar = {20,200,220,40};
+
+
+
 // coıns
 int coin = 0;
+
 // oldurulen dusman sayacları
 int sayac_dev = 0;
 int sayac_zombi = 0;
 int sayac_iskelet = 0;
+
 // kule canı
 int kule_cani = 10;
 
 // Zombi doğum aralığı icin degerler
-float zombi_bekleme = 2.0f;
-float zombi_sayac = 0;
+float dusman_bekleme = 2.0f;
+float dusman_sayac = 0;
 
 typedef struct { // dusman VERİLERİ
     Vector2 konum;
@@ -41,20 +59,39 @@ typedef struct { // MERMİNİN VERİLERİ
     Vector2 konum;
     Vector2 hiz;
     bool mermi_aktifmi;
+
 } Mermi;
 
 Mermi mermiler[MAX_MERMI];
-// ATIŞ BEKLEME DEĞERLERİ
-float atis_bekleme = 0.5f;
-float atis_sayac = 0;
+
 
 void Guncelle(void) {
-    if (kule_cani <= 0) {
+    if (kule_cani <= 0) {//Kule canı bıtınce oyun bitmesi
+        if(IsKeyPressed(KEY_R)){
+            mermi_hasar=1;
+            atis_bekleme = 0.5f;
+
+            kule_cani=10;
+            coin=0;
+            sayac_zombi=0;
+            sayac_iskelet=0;
+            sayac_dev=0;
+            for(int i=0; i<MAX_DUSMAN; i++){
+                dusmanlar[i].aktifmi = 0;
+            }
+            for(int j = 0 ; j<MAX_MERMI; j++)
+            {
+                mermiler[j].mermi_aktifmi = 0;
+            }
+
+        }
+
         return;
     }
     atis_sayac -= GetFrameTime();
-    zombi_sayac -= GetFrameTime();
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && atis_sayac <= 0) {
+    dusman_sayac -= GetFrameTime();
+    //Atesleme Sartları atıs sayacını bekleme butonlarla cakısmaması
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && atis_sayac <= 0 && !CheckCollisionPointRec(GetMousePosition(),buton_hiz)&& !CheckCollisionPointRec(GetMousePosition(),buton_hasar)&& !CheckCollisionPointRec(GetMousePosition(),buton_can)) {
         for (int i = 0; i < MAX_MERMI; i++) { // MERMİLERİ GEZ
             if (!mermiler[i].mermi_aktifmi) { // MERMİNİN YERİ BOŞMU
                 mermiler[i].mermi_aktifmi = 1;
@@ -82,7 +119,7 @@ void Guncelle(void) {
             }
         }
     }
-    if (zombi_sayac <= 0) // zombılerın bellı aralıklarla dogması ıcın
+    if (dusman_sayac <= 0) // zombılerın bellı aralıklarla dogması ıcın
     {
         for (int i = 0; i < MAX_DUSMAN; i++) // Dusmanları gezıyor
         {
@@ -108,7 +145,7 @@ void Guncelle(void) {
                     dusmanlar[i].can = 4;
                 }
 
-                zombi_sayac = zombi_bekleme;
+                dusman_sayac = dusman_bekleme;
 
                 break;
             }
@@ -146,7 +183,7 @@ void Guncelle(void) {
                 if (CheckCollisionPointRec(mermiler[j].konum,
                                            kutu)) { // mermi ve kutu cakısıyormu kontrolu
                     mermiler[j].mermi_aktifmi = 0;  // mermı carpınca aktıflıgı gıder ve sılınır
-                    dusmanlar[k].can--;             // dusmanın canı azalır
+                    dusmanlar[k].can -= mermi_hasar;             // dusmanın canı azalır
                     if (dusmanlar[k].can <= 0)      // dusmanın canının bıtmesını kontrol eder
                     {
                         if (dusmanlar[k].tip ==
@@ -169,6 +206,21 @@ void Guncelle(void) {
                 }
             }
         }
+    }
+    //Butonlara tıklama ve ıslevlerı
+    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(GetMousePosition(),buton_hiz) && coin >= 20  && atis_bekleme > 0.1f)
+    {
+        coin -= 20 ;
+        atis_bekleme -= 0.05f;
+    }
+    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(GetMousePosition(),buton_can) && coin >= 20  && kule_cani < 20)
+    {
+        kule_cani +=3;
+        coin -=20;
+    }
+    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(GetMousePosition(),buton_hasar) && coin >= 30  && mermi_hasar < 4 ){
+        mermi_hasar += 1;
+        coin -=30;
     }
 }
 
@@ -213,14 +265,20 @@ void ciz(void) {
     }
     DrawText(TextFormat("Can: %d", kule_cani), 20, 20, 30, WHITE);
     DrawText(TextFormat("Coin: %d", coin), 20, 50, 30, YELLOW);
-    if (kule_cani <= 0) {
+    //Butonların cizimi
+    DrawTexture(buton_hiz_resim,buton_hiz.x,buton_hiz.y,WHITE);
+    DrawTexture(buton_can_resim,buton_can.x,buton_can.y,WHITE);
+    DrawTexture(buton_hasar_resim,buton_hasar.x,buton_hasar.y,WHITE);
+
+    if (kule_cani <= 0) {//Kule canı bitince oyun sonu ekranı
         DrawRectangle(0, 0, EKRAN_GENISLIK, EKRAN_YUKSEKLIK, Fade(BLACK, 0.7f));
-        DrawText(TextFormat("OYUN BITTI"), 350, 200, 60, RED);
+        DrawText(TextFormat("OYUN BITTI"), 400, 150, 60, RED);
         DrawText(TextFormat("Toplam Coin : %d", coin), 400, 250, 50, YELLOW);
         DrawText(TextFormat("Oldurugun Yaratiklar"), 400, 300, 60, GREEN);
-        DrawText(TextFormat("Zombi: %d", sayac_zombi), 350, 350, 50, WHITE);
-        DrawText(TextFormat("Iskelet: %d", sayac_iskelet), 350, 400, 50, WHITE);
-        DrawText(TextFormat("Dev: %d", sayac_dev), 350, 450, 50, WHITE);
+        DrawText(TextFormat("Zombi: %d", sayac_zombi), 400, 350, 50, WHITE);
+        DrawText(TextFormat("Iskelet: %d", sayac_iskelet), 400, 400, 50, WHITE);
+        DrawText(TextFormat("Dev: %d", sayac_dev), 400, 450, 50, WHITE);
+        DrawText("Yeniden baslamak icin R", 400, 520, 30, WHITE);
     }
 
     EndDrawing();
@@ -236,12 +294,26 @@ int main() {
     zombi1 = LoadTexture("resimler/zombi_1.png");
     iskelet = LoadTexture("resimler/iskelet_1.png");
     dev = LoadTexture("resimler/dev_1.png");
+    buton_can_resim = LoadTexture("resimler/buton_can.png");
+    buton_hiz_resim = LoadTexture("resimler/buton_hiz.png");
+    buton_hasar_resim = LoadTexture("resimler/buton_hasar.png");
 
     SetTargetFPS(60);
     while (!WindowShouldClose()) {
         Guncelle();
         ciz();
     }
+    UnloadTexture(arkaplan);
+    UnloadTexture(kule);
+    UnloadTexture(namlu);
+    UnloadTexture(mermi_resmi);
+    UnloadTexture(zombi1);
+    UnloadTexture(iskelet);
+    UnloadTexture(dev);
+    UnloadTexture(buton_can_resim);
+    UnloadTexture(buton_hasar_resim);
+    UnloadTexture(buton_hiz_resim);
+    CloseWindow();
 
     return 0;
 }
