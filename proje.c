@@ -6,7 +6,11 @@
 #define EKRAN_YUKSEKLIK 720
 #define MAX_MERMI 50
 #define MAX_DUSMAN 20
+#define MAX_EFEKT 20
 
+Texture2D olum1;
+Texture2D olum2;
+Texture2D olum3;
 Texture2D arkaplan;
 Texture2D kule;
 Texture2D namlu;
@@ -44,7 +48,15 @@ int kule_cani = 10;
 // Zombi doğum aralığı icin degerler
 float dusman_bekleme = 2.0f;
 float dusman_sayac = 0;
+//Olum efektı ıcın veriler
+typedef struct {
+    Vector2 konum;
+    float sure;
+    bool aktif;
 
+
+}olum;
+olum olumdizi[MAX_EFEKT];
 typedef struct { // dusman VERİLERİ
     Vector2 konum;
     Vector2 hiz;
@@ -202,6 +214,14 @@ void Guncelle(void) {
                             coin += 10;
                         }
                         dusmanlar[k].aktifmi = 0; // canı bıtınce dusmanın aktıflıgı gıder ve
+                        for(int e = 0 ; e< MAX_EFEKT ; e++){
+                            if(!olumdizi[e].aktif){
+                                olumdizi[e].aktif = 1 ;
+                                olumdizi[e].sure = 0;
+                                olumdizi[e].konum = dusmanlar[k]. konum;
+                                break;
+                            }
+                        }
                     }
                 }
             }
@@ -221,6 +241,15 @@ void Guncelle(void) {
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(GetMousePosition(),buton_hasar) && coin >= 30  && mermi_hasar < 4 ){
         mermi_hasar += 1;
         coin -=30;
+    }
+    for(int e=0 ; e < MAX_EFEKT ; e++){
+        if(olumdizi[e].aktif)
+        {
+            olumdizi[e].sure += GetFrameTime();//SURE ARTIRMA
+            if(olumdizi[e].sure >= 0.3f){
+                olumdizi[e].aktif = 0;//SURE EFEKT ICIN FAZLA OLUNCA AKTIFLIGI GERI GIDIYOR
+            }
+        }
     }
 }
 
@@ -263,6 +292,25 @@ void ciz(void) {
             }
         }
     }
+        for(int d = 0 ; d < MAX_EFEKT ; d++)//OLUM EFEKTININ CIZIMI ICIN
+        {
+            if(olumdizi[d].aktif)
+            {
+                if(olumdizi[d].sure < 0.1f)//SUREYE GOZE SIRALI GORSELLERI CIZIP EFEKT YAPMA
+                {
+                    DrawTextureV(olum1,olumdizi[d].konum,WHITE);
+                }
+                else if(olumdizi[d].sure >= 0.1f && olumdizi[d].sure < 0.2f)
+                {
+                    DrawTextureV(olum2,olumdizi[d].konum,WHITE);
+                }
+                else
+                {
+                    DrawTextureV(olum3,olumdizi[d].konum,WHITE);
+                }
+            }
+        }
+
     DrawText(TextFormat("Can: %d", kule_cani), 20, 20, 30, WHITE);
     DrawText(TextFormat("Coin: %d", coin), 20, 50, 30, YELLOW);
     //Butonların cizimi
@@ -297,7 +345,9 @@ int main() {
     buton_can_resim = LoadTexture("resimler/buton_can.png");
     buton_hiz_resim = LoadTexture("resimler/buton_hiz.png");
     buton_hasar_resim = LoadTexture("resimler/buton_hasar.png");
-
+    olum1 =LoadTexture("resimler/olum_1.png");
+    olum2 =LoadTexture("resimler/olum_2.png");
+    olum3 =LoadTexture("resimler/olum_3.png");
     SetTargetFPS(60);
     while (!WindowShouldClose()) {
         Guncelle();
@@ -313,6 +363,10 @@ int main() {
     UnloadTexture(buton_can_resim);
     UnloadTexture(buton_hasar_resim);
     UnloadTexture(buton_hiz_resim);
+    UnloadTexture(olum1);
+    UnloadTexture(olum2);
+    UnloadTexture(olum3);
+
     CloseWindow();
 
     return 0;
