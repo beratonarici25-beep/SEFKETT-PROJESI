@@ -21,18 +21,18 @@ Texture2D dev;
 Texture2D buton_can_resim;
 Texture2D buton_hasar_resim;
 Texture2D buton_hiz_resim;
-//Mermi hasarı
-int mermi_hasar = 1 ;
+// Zamanla artan zorluk ıcın zorluk sayacı
+float zorluk_sayac = 0;
+// Mermi hasarı
+int mermi_hasar = 1;
 
 // ATIŞ BEKLEME DEĞERLERİ
 float atis_bekleme = 0.5f;
 float atis_sayac = 0;
-//Leveller İcin buton
-Rectangle buton_hiz = {20,100,220,40};
-Rectangle buton_can = {20,150,220,40};
-Rectangle buton_hasar = {20,200,220,40};
-
-
+// Leveller İcin buton
+Rectangle buton_hiz = {20, 100, 220, 40};
+Rectangle buton_can = {20, 150, 220, 40};
+Rectangle buton_hasar = {20, 200, 220, 40};
 
 // coıns
 int coin = 0;
@@ -48,14 +48,13 @@ int kule_cani = 10;
 // Zombi doğum aralığı icin degerler
 float dusman_bekleme = 2.0f;
 float dusman_sayac = 0;
-//Olum efektı ıcın veriler
+// Olum efektı ıcın veriler
 typedef struct {
     Vector2 konum;
     float sure;
     bool aktif;
 
-
-}olum;
+} olum;
 olum olumdizi[MAX_EFEKT];
 typedef struct { // dusman VERİLERİ
     Vector2 konum;
@@ -76,34 +75,34 @@ typedef struct { // MERMİNİN VERİLERİ
 
 Mermi mermiler[MAX_MERMI];
 
-
 void Guncelle(void) {
-    if (kule_cani <= 0) {//Kule canı bıtınce oyun bitmesi
-        if(IsKeyPressed(KEY_R)){
-            mermi_hasar=1;
+    if (kule_cani <= 0) { // Kule canı bıtınce oyun bitmesi
+        if (IsKeyPressed(KEY_R)) {
+            mermi_hasar = 1;
             atis_bekleme = 0.5f;
 
-            kule_cani=10;
-            coin=0;
-            sayac_zombi=0;
-            sayac_iskelet=0;
-            sayac_dev=0;
-            for(int i=0; i<MAX_DUSMAN; i++){
+            kule_cani = 10;
+            coin = 0;
+            sayac_zombi = 0;
+            sayac_iskelet = 0;
+            sayac_dev = 0;
+            for (int i = 0; i < MAX_DUSMAN; i++) {
                 dusmanlar[i].aktifmi = 0;
             }
-            for(int j = 0 ; j<MAX_MERMI; j++)
-            {
+            for (int j = 0; j < MAX_MERMI; j++) {
                 mermiler[j].mermi_aktifmi = 0;
             }
-
         }
 
         return;
     }
     atis_sayac -= GetFrameTime();
     dusman_sayac -= GetFrameTime();
-    //Atesleme Sartları atıs sayacını bekleme butonlarla cakısmaması
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && atis_sayac <= 0 && !CheckCollisionPointRec(GetMousePosition(),buton_hiz)&& !CheckCollisionPointRec(GetMousePosition(),buton_hasar)&& !CheckCollisionPointRec(GetMousePosition(),buton_can)) {
+    // Atesleme Sartları atıs sayacını bekleme butonlarla cakısmaması
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && atis_sayac <= 0 &&
+        !CheckCollisionPointRec(GetMousePosition(), buton_hiz) &&
+        !CheckCollisionPointRec(GetMousePosition(), buton_hasar) &&
+        !CheckCollisionPointRec(GetMousePosition(), buton_can)) {
         for (int i = 0; i < MAX_MERMI; i++) { // MERMİLERİ GEZ
             if (!mermiler[i].mermi_aktifmi) { // MERMİNİN YERİ BOŞMU
                 mermiler[i].mermi_aktifmi = 1;
@@ -193,10 +192,10 @@ void Guncelle(void) {
                     kutu.height = 192;
                 }
                 if (CheckCollisionPointRec(mermiler[j].konum,
-                                           kutu)) { // mermi ve kutu cakısıyormu kontrolu
-                    mermiler[j].mermi_aktifmi = 0;  // mermı carpınca aktıflıgı gıder ve sılınır
-                    dusmanlar[k].can -= mermi_hasar;             // dusmanın canı azalır
-                    if (dusmanlar[k].can <= 0)      // dusmanın canının bıtmesını kontrol eder
+                                           kutu)) {  // mermi ve kutu cakısıyormu kontrolu
+                    mermiler[j].mermi_aktifmi = 0;   // mermı carpınca aktıflıgı gıder ve sılınır
+                    dusmanlar[k].can -= mermi_hasar; // dusmanın canı azalır
+                    if (dusmanlar[k].can <= 0)       // dusmanın canının bıtmesını kontrol eder
                     {
                         if (dusmanlar[k].tip ==
                             0) { // olen zombının verecegı coın ve toplam oldurme sayımız
@@ -214,11 +213,11 @@ void Guncelle(void) {
                             coin += 10;
                         }
                         dusmanlar[k].aktifmi = 0; // canı bıtınce dusmanın aktıflıgı gıder ve
-                        for(int e = 0 ; e< MAX_EFEKT ; e++){
-                            if(!olumdizi[e].aktif){
-                                olumdizi[e].aktif = 1 ;
+                        for (int e = 0; e < MAX_EFEKT; e++) {
+                            if (!olumdizi[e].aktif) {
+                                olumdizi[e].aktif = 1;
                                 olumdizi[e].sure = 0;
-                                olumdizi[e].konum = dusmanlar[k]. konum;
+                                olumdizi[e].konum = dusmanlar[k].konum;
                                 break;
                             }
                         }
@@ -227,28 +226,36 @@ void Guncelle(void) {
             }
         }
     }
-    //Butonlara tıklama ve ıslevlerı
-    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(GetMousePosition(),buton_hiz) && coin >= 20  && atis_bekleme > 0.1f)
-    {
-        coin -= 20 ;
+    // Butonlara tıklama ve ıslevlerı
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+        CheckCollisionPointRec(GetMousePosition(), buton_hiz) && coin >= 20 &&
+        atis_bekleme > 0.1f) {
+        coin -= 20;
         atis_bekleme -= 0.05f;
     }
-    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(GetMousePosition(),buton_can) && coin >= 20  && kule_cani < 20)
-    {
-        kule_cani +=3;
-        coin -=20;
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+        CheckCollisionPointRec(GetMousePosition(), buton_can) && coin >= 20 && kule_cani < 20) {
+        kule_cani += 3;
+        coin -= 20;
     }
-    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(GetMousePosition(),buton_hasar) && coin >= 30  && mermi_hasar < 4 ){
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+        CheckCollisionPointRec(GetMousePosition(), buton_hasar) && coin >= 30 && mermi_hasar < 4) {
         mermi_hasar += 1;
-        coin -=30;
+        coin -= 30;
     }
-    for(int e=0 ; e < MAX_EFEKT ; e++){
-        if(olumdizi[e].aktif)
-        {
-            olumdizi[e].sure += GetFrameTime();//SURE ARTIRMA
-            if(olumdizi[e].sure >= 0.3f){
-                olumdizi[e].aktif = 0;//SURE EFEKT ICIN FAZLA OLUNCA AKTIFLIGI GERI GIDIYOR
+    for (int e = 0; e < MAX_EFEKT; e++) {
+        if (olumdizi[e].aktif) {
+            olumdizi[e].sure += GetFrameTime(); // SURE ARTIRMA
+            if (olumdizi[e].sure >= 0.3f) {
+                olumdizi[e].aktif = 0; // SURE EFEKT ICIN FAZLA OLUNCA AKTIFLIGI GERI GIDIYOR
             }
+        }
+    }
+    zorluk_sayac += GetFrameTime();
+    if (zorluk_sayac >= 10) {
+        zorluk_sayac = 0;
+        if (dusman_bekleme > 0.6f) {
+            dusman_bekleme -= 0.05f;
         }
     }
 }
@@ -292,33 +299,28 @@ void ciz(void) {
             }
         }
     }
-        for(int d = 0 ; d < MAX_EFEKT ; d++)//OLUM EFEKTININ CIZIMI ICIN
-        {
-            if(olumdizi[d].aktif)
+    for (int d = 0; d < MAX_EFEKT; d++) // OLUM EFEKTININ CIZIMI ICIN
+    {
+        if (olumdizi[d].aktif) {
+            if (olumdizi[d].sure < 0.1f) // SUREYE GOZE SIRALI GORSELLERI CIZIP EFEKT YAPMA
             {
-                if(olumdizi[d].sure < 0.1f)//SUREYE GOZE SIRALI GORSELLERI CIZIP EFEKT YAPMA
-                {
-                    DrawTextureV(olum1,olumdizi[d].konum,WHITE);
-                }
-                else if(olumdizi[d].sure >= 0.1f && olumdizi[d].sure < 0.2f)
-                {
-                    DrawTextureV(olum2,olumdizi[d].konum,WHITE);
-                }
-                else
-                {
-                    DrawTextureV(olum3,olumdizi[d].konum,WHITE);
-                }
+                DrawTextureV(olum1, olumdizi[d].konum, WHITE);
+            } else if (olumdizi[d].sure >= 0.1f && olumdizi[d].sure < 0.2f) {
+                DrawTextureV(olum2, olumdizi[d].konum, WHITE);
+            } else {
+                DrawTextureV(olum3, olumdizi[d].konum, WHITE);
             }
         }
+    }
 
     DrawText(TextFormat("Can: %d", kule_cani), 20, 20, 30, WHITE);
     DrawText(TextFormat("Coin: %d", coin), 20, 50, 30, YELLOW);
-    //Butonların cizimi
-    DrawTexture(buton_hiz_resim,buton_hiz.x,buton_hiz.y,WHITE);
-    DrawTexture(buton_can_resim,buton_can.x,buton_can.y,WHITE);
-    DrawTexture(buton_hasar_resim,buton_hasar.x,buton_hasar.y,WHITE);
+    // Butonların cizimi
+    DrawTexture(buton_hiz_resim, buton_hiz.x, buton_hiz.y, WHITE);
+    DrawTexture(buton_can_resim, buton_can.x, buton_can.y, WHITE);
+    DrawTexture(buton_hasar_resim, buton_hasar.x, buton_hasar.y, WHITE);
 
-    if (kule_cani <= 0) {//Kule canı bitince oyun sonu ekranı
+    if (kule_cani <= 0) { // Kule canı bitince oyun sonu ekranı
         DrawRectangle(0, 0, EKRAN_GENISLIK, EKRAN_YUKSEKLIK, Fade(BLACK, 0.7f));
         DrawText(TextFormat("OYUN BITTI"), 400, 150, 60, RED);
         DrawText(TextFormat("Toplam Coin : %d", coin), 400, 250, 50, YELLOW);
@@ -345,9 +347,9 @@ int main() {
     buton_can_resim = LoadTexture("resimler/buton_can.png");
     buton_hiz_resim = LoadTexture("resimler/buton_hiz.png");
     buton_hasar_resim = LoadTexture("resimler/buton_hasar.png");
-    olum1 =LoadTexture("resimler/olum_1.png");
-    olum2 =LoadTexture("resimler/olum_2.png");
-    olum3 =LoadTexture("resimler/olum_3.png");
+    olum1 = LoadTexture("resimler/olum_1.png");
+    olum2 = LoadTexture("resimler/olum_2.png");
+    olum3 = LoadTexture("resimler/olum_3.png");
     SetTargetFPS(60);
     while (!WindowShouldClose()) {
         Guncelle();
