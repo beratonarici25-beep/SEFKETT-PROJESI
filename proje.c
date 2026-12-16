@@ -21,13 +21,15 @@ Texture2D dev;
 Texture2D buton_can_resim;
 Texture2D buton_hasar_resim;
 Texture2D buton_hiz_resim;
+// Giriş ekranı ıcın durum değişkeni
+int durum = 0;
 // Zamanla artan zorluk ıcın zorluk sayacı
 float zorluk_sayac = 0;
 // Mermi hasarı
 int mermi_hasar = 1;
 
 // ATIŞ BEKLEME DEĞERLERİ
-float atis_bekleme = 0.5f;
+float atis_bekleme = 1.45f;
 float atis_sayac = 0;
 // Leveller İcin buton
 Rectangle buton_hiz = {20, 100, 220, 40};
@@ -35,7 +37,7 @@ Rectangle buton_can = {20, 150, 220, 40};
 Rectangle buton_hasar = {20, 200, 220, 40};
 
 // coıns
-int coin = 0;
+int coin = 100;
 
 // oldurulen dusman sayacları
 int sayac_dev = 0;
@@ -76,6 +78,12 @@ typedef struct { // MERMİNİN VERİLERİ
 Mermi mermiler[MAX_MERMI];
 
 void Guncelle(void) {
+    if (durum == 0) {
+        if (IsKeyPressed(KEY_SPACE)) {
+            durum = 1;
+        }
+        return;
+    }
     if (kule_cani <= 0) { // Kule canı bıtınce oyun bitmesi
         if (IsKeyPressed(KEY_R)) {
             mermi_hasar = 1;
@@ -231,11 +239,11 @@ void Guncelle(void) {
         CheckCollisionPointRec(GetMousePosition(), buton_hiz) && coin >= 20 &&
         atis_bekleme > 0.1f) {
         coin -= 20;
-        atis_bekleme -= 0.05f;
+        atis_bekleme -= 0.15f;
     }
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
-        CheckCollisionPointRec(GetMousePosition(), buton_can) && coin >= 20 && kule_cani < 20) {
-        kule_cani += 3;
+        CheckCollisionPointRec(GetMousePosition(), buton_can) && coin >= 20 && kule_cani <= 20) {
+        kule_cani += 2;
         coin -= 20;
     }
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
@@ -261,7 +269,15 @@ void Guncelle(void) {
 }
 
 void ciz(void) {
+    if (durum == 0) {
+        BeginDrawing();
+        DrawRectangle(0, 0, EKRAN_GENISLIK, EKRAN_YUKSEKLIK, Fade(BLACK, 0.7f));
+        DrawText(TextFormat("BASLAMAK ICIN SPACE BAS "), 350, 300, 50, WHITE);
+        EndDrawing();
+        return;
+    }
     BeginDrawing();
+
     DrawTexture(arkaplan, 0, 0, WHITE);
     DrawTexture(kule, 40, 264, WHITE);
     Rectangle kaynak = {0, 0, 128, 48};    // NAMLU İCİN ACILAN BOS KUTU
@@ -272,6 +288,16 @@ void ciz(void) {
     float dikey_fark = fare.y - 296;
     float aci = atan2f(dikey_fark, yatay_fark) * RAD2DEG; // MOUSE GORE NAMLUNUN ACISI
     DrawTexturePro(namlu, kaynak, hedef, merkez, aci, WHITE);
+    // Kule can barı
+    int bar_dolu = kule_cani * 8; // bar 160 pixel max kule canı 20 o yuzden 8 ıle carptık
+    if (bar_dolu > 160)
+        bar_dolu = 160; // tasmasını onler
+    if (bar_dolu < 0)
+        bar_dolu = 0; // can - ye dusunce barın gerisıne gecmesını onler
+
+    DrawRectangle(52, 340, 160, 20, DARKGRAY);
+    DrawRectangle(52, 340, bar_dolu, 20, GREEN);
+    DrawRectangleLines(52, 340, 160, 20, BLACK);
 
     for (int d = 0; d < MAX_MERMI; d++) { // MERMİ CİZİM
         if ((mermiler[d].mermi_aktifmi)) {
