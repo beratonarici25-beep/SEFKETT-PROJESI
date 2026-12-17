@@ -52,9 +52,9 @@ float dusman_bekleme = 2.0f;
 float dusman_sayac = 0;
 // Olum efektı ıcın veriler
 typedef struct {
-    Vector2 konum;
-    float sure;
-    bool aktif;
+    Vector2 konum;  // efekt ekranın neresinde çıkacak
+    float sure;     // efekt kaç saniyedir ekranda
+    bool aktif;      // efekt şu an kullanımda mı
 
 } olum;
 olum olumdizi[MAX_EFEKT];
